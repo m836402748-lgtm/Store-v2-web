@@ -24,19 +24,17 @@
     .brand-logo { height: 26px; width: auto; display: block; }
 
     body.new-year-theme {
+      background: linear-gradient(rgba(8, 10, 9, 0.25), rgba(8, 10, 9, 0.45)), url("./new-year-bg.jpg") top center / cover no-repeat !important;
       background-color: #0b0d0c;
-      background-image:
-        linear-gradient(rgba(8, 10, 9, 0.35), rgba(8, 10, 9, 0.65)),
-        url("./new-year-bg.jpg");
-      background-size: cover;
-      background-position: top center;
       background-attachment: scroll;
-      background-repeat: no-repeat;
       color: #fff;
     }
     @media (min-width: 768px) {
       body.new-year-theme { background-attachment: fixed; }
     }
+    body.new-year-theme .brand-topbar { display: none; }
+    body.new-year-theme .container { padding-top: 230px; }
+    body.new-year-theme h1 { color: #e5c158; margin-bottom: 14px; }
     body.new-year-theme .price { color: #e5c158; }
     body.new-year-theme button { background: #c9a227; color: #111; font-weight: bold; }
     body.new-year-theme .checkout,
@@ -49,6 +47,7 @@
       -webkit-backdrop-filter: blur(10px);
       border-radius: 16px;
       color: #fff;
+      overflow: hidden;
     }
     body.new-year-theme input,
     body.new-year-theme textarea {
