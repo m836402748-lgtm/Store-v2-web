@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المتجر</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; color: #222; }
+    .container { max-width: 900px; margin: auto; }
+    h1, h2 { margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+    .card { background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .price { font-weight: bold; color: #0a7a3e; margin: 8px 0; }
+    button { background: #111; color: #fff; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; width: 100%; }
+    button:hover { opacity: .9; }
+    .checkout { background: #fff; padding: 20px; border-radius: 10px; margin-top: 25px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    input, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+    .msg { margin-top: 12px; line-height: 1.7; background: #eefaf3; border: 1px solid #b8e6cb; padding: 12px; border-radius: 8px; display: none; }
+    .msg.error { background: #fdecec; border-color: #f5c2c7; color: #842029; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>المنتجات</h1>
+    <div id="products" class="grid">جاري تحميل المنتجات...</div>
+
+    <div class="checkout">
+      <h2>إتمام الطلب</h2>
+      <div id="cart-summary">السلة فاضية — اختر منتج من فوق.</div>
+      <form id="order-form">
+        <input id="name" type="text" placeholder="الاسم بالكامل" required />
+        <input id="phone" type="tel" placeholder="رقم الموبايل" required />
+        <textarea id="address" placeholder="العنوان بالتفصيل" required></textarea>
+        <button type="submit">تأكيد الطلب</button>
+      </form>
+      <div id="status-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://store-v2-api-production.up.railway.app";
+    const WALLET_NUMBER = "01004784645";
+    const WHATSAPP_NUMBER = "201004784645";
+
+    let cart = [];
+
+    function showMessage(text, isError = false) {
+      const msg = document.getElementById("status-msg");
+      msg.style.display = "block";
+      msg.className = isError ? "msg error" : "msg";
+      msg.innerHTML = text;
+    }
+
+    async function loadProducts() {
+      const container = document.getElementById("products");
+      try {
+        const res = await fetch(`${API_BASE}/api/products`);
+        const products = await res.json();
+
+        if (!Array.isArray(products) || !products.length) {
+          container.innerHTML = "<p>لا توجد منتجات حالياً.</p>";
+          return;
+        }
+
+        container.innerHTML = products.map(p => `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p>${p.description || ""}</p>
+            <div class="price">${p.price} ج.م</div>
+            <button onclick='addToCart(${JSON.stringify({ id: p.id, name: p.name, price: Number(p.price) })})'>
+              أضف للسلة
+            </button>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = "<p>حدث خطأ أثناء تحميل المنتجات.</p>";
+      }
+    }
+
+    function addToCart(product) {
+      const existing = cart.find(i => i.id === product.id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cart-summary");
+      if (!cart.length) {
+        el.textContent = "السلة فاضية — اختر منتج من فوق.";
+        return;
+      }
+      const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      el.innerHTML =
+        cart.map(i => `<div>• ${i.name} × ${i.quantity} (${i.price * i.quantity} ج.م)</div>`).join("") +
+        `<div class="price">الإجمالي: ${total} ج.م</div>`;
+    }
+
+    document.getElementById("order-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!cart.length) {
+        showMessage("أضف منتج واحد على الأقل الأول.", true);
+        return;
+      }
+
+      const payload = {
+        customer_name: document.getElementById("name").value.trim(),
+        customer_phone: document.getElementById("phone").value.trim(),
+        shipping_address: document.getElementById("address").value.trim(),
+        items: cart
+      };
+
+      showMessage("جاري إرسال الطلب...");
+      try {
+        const res = await fetch(`${API_BASE}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "فشل إرسال الطلب");
+
+        const orderId = data.id ?? data.order_id ?? "غير مذكور";
+        const waText = encodeURIComponent(`مرحباً، أرسلت تحويل الطلب رقم #${orderId}`);
+        const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+
+        showMessage(`
+          <strong>تم تسجيل طلبك بنجاح!</strong><br />
+          رقم الطلب: <strong>#${orderId}</strong><br />
+          لإتمام الدفع، حوّل المبلغ على المحفظة: <strong>${WALLET_NUMBER}</strong>، ثم ابعت صورة التحويل ومعاها رقم طلبك <strong>#${orderId}</strong> على الواتساب:
+          <a href="${waLink}" target="_blank" rel="noopener noreferrer">فتح واتساب</a>
+        `);
+
+        cart = [];
+        renderCart();
+        e.target.reset();
+      } catch (err) {
+        showMessage("حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى.", true);
+      }
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
