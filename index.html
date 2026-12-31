@@ -33,7 +33,7 @@
       body.new-year-theme { background-attachment: fixed; }
     }
     body.new-year-theme .brand-topbar { display: none; }
-    body.new-year-theme .container { padding-top: 230px; }
+    body.new-year-theme .container { padding-top: 390px; }
     body.new-year-theme h1 { color: #e5c158; margin-bottom: 14px; }
     body.new-year-theme .price { color: #e5c158; }
     body.new-year-theme button { background: #c9a227; color: #111; font-weight: bold; }
@@ -57,9 +57,159 @@
     }
     body.new-year-theme input::placeholder,
     body.new-year-theme textarea::placeholder { color: rgba(255,255,255,.65); }
+
+    /* كارد الترحيب — دعوة عطر فاخرة */
+    .welcome-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 7, 7, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .welcome-backdrop.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .welcome-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      text-align: center;
+      padding: 32px 24px 26px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(229, 193, 88, 0.16), transparent 60%),
+        rgba(14, 15, 14, 0.94);
+      border: 1px solid rgba(229, 193, 88, 0.5);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(229, 193, 88, 0.14);
+      color: #fff;
+      animation: welcomePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .welcome-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 17px;
+      border: 1px dashed rgba(229, 193, 88, 0.22);
+      pointer-events: none;
+    }
+    .welcome-logo {
+      height: 44px;
+      width: auto;
+      margin: 0 auto 14px;
+      display: block;
+      border-radius: 10px;
+    }
+    .welcome-tag {
+      position: relative;
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      color: #e5c158;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+    }
+    .welcome-tag::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e5c158, transparent);
+    }
+    @keyframes welcomePop {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .welcome-card h2 {
+      font-size: 22px;
+      margin: 0 0 10px;
+      color: #fff;
+    }
+    .welcome-card p {
+      margin: 0 0 20px;
+      line-height: 1.8;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .welcome-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .welcome-btn-primary {
+      background: linear-gradient(135deg, #e5c158, #b88e1d) !important;
+      color: #111 !important;
+      font-weight: bold;
+      padding: 12px 16px;
+      border-radius: 12px;
+    }
+    .welcome-btn-ghost {
+      background: transparent !important;
+      color: rgba(255, 255, 255, 0.78) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    /* زر التحكم في الموسيقى */
+    .music-toggle {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 90;
+      width: auto !important;
+      padding: 9px 14px !important;
+      border-radius: 999px !important;
+      font-size: 12px;
+      background: rgba(16, 17, 16, 0.86) !important;
+      color: #e5c158 !important;
+      border: 1px solid rgba(229, 193, 88, 0.45) !important;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
   </style>
 </head>
 <body id="top">
+  <!-- كارد الترحيب -->
+  <div id="welcome-modal" class="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <img src="./kohl-logo.jpg" alt="KOHL PARFUMS" class="welcome-logo" />
+      <div class="welcome-tag">٢٠٢٧ • أثر لا يُنسى</div>
+      <h2 id="welcome-title">بعض العطور تُنسى.. وأخرى تسكن الذاكرة</h2>
+      <p>
+        عام جديد سعيد ٢٠٢٧ ✨<br />
+        في KOHL PARFUMS نختار لك نفحات دافئة تحكي عنك قبل أن تتكلم.
+      </p>
+      <div class="welcome-actions">
+        <button id="enter-with-music" type="button" class="welcome-btn-primary">
+          افتح التجربة مع موسيقى هادية ♫
+        </button>
+        <button id="enter-silent" type="button" class="welcome-btn-ghost">
+          ادخل المتجر بهدوء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- زر تشغيل/إيقاف الموسيقى -->
+  <button id="music-toggle" type="button" class="music-toggle" aria-pressed="false">
+    ♫ تشغيل الموسيقى
+  </button>
+
+  <audio id="bg-music" src="./ambient-2027.mp3" loop preload="metadata"></audio>
+
   <header class="brand-topbar" dir="ltr">
     <a href="#top" class="brand-badge" aria-label="KOHL PARFUMS">
       <img src="./kohl-logo.jpg" alt="KOHL PARFUMS" class="brand-logo" />
@@ -190,11 +340,91 @@
 
     loadProducts();
   </script>
+
   <script>
     const now = new Date();
     if ((now.getFullYear() === 2027 && now.getMonth() === 0) || new URLSearchParams(location.search).get("theme") === "2027") {
       document.body.classList.add("new-year-theme");
     }
+
+    const WELCOME_KEY = "kohl_welcome_seen_2027";
+    const TARGET_VOLUME = 0.25;
+    const modal = document.getElementById("welcome-modal");
+    const audio = document.getElementById("bg-music");
+    const toggleBtn = document.getElementById("music-toggle");
+    const enterWithMusic = document.getElementById("enter-with-music");
+    const enterSilent = document.getElementById("enter-silent");
+
+    let fadeTimer = null;
+
+    if (sessionStorage.getItem(WELCOME_KEY) === "1") {
+      modal.classList.add("is-hidden");
+    }
+
+    function syncMusicButton() {
+      const playing = !audio.paused;
+      toggleBtn.textContent = playing ? "♫ إيقاف الموسيقى" : "♫ تشغيل الموسيقى";
+      toggleBtn.setAttribute("aria-pressed", String(playing));
+    }
+
+    function clearFade() {
+      if (fadeTimer) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+    }
+
+    async function startAudioSmooth() {
+      clearFade();
+      audio.volume = 0.02;
+      try {
+        await audio.play();
+        fadeTimer = setInterval(() => {
+          if (audio.paused) {
+            clearFade();
+            return;
+          }
+          const next = Math.min(TARGET_VOLUME, audio.volume + 0.03);
+          audio.volume = next;
+          if (next >= TARGET_VOLUME) clearFade();
+        }, 140);
+      } catch (_) {
+        audio.pause();
+      }
+      syncMusicButton();
+    }
+
+    function stopAudio() {
+      clearFade();
+      audio.pause();
+      syncMusicButton();
+    }
+
+    function closeWelcome() {
+      sessionStorage.setItem(WELCOME_KEY, "1");
+      modal.classList.add("is-hidden");
+    }
+
+    enterWithMusic.addEventListener("click", async () => {
+      closeWelcome();
+      await startAudioSmooth();
+    });
+
+    enterSilent.addEventListener("click", () => {
+      closeWelcome();
+      stopAudio();
+    });
+
+    toggleBtn.addEventListener("click", async () => {
+      if (audio.paused) {
+        await startAudioSmooth();
+      } else {
+        stopAudio();
+      }
+    });
+
+    audio.addEventListener("pause", syncMusicButton);
+    audio.addEventListener("play", syncMusicButton);
   </script>
 </body>
 </html>
